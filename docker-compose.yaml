@@ -1,37 +1,24 @@
-  version: '3'
-  services:
-    homeassistant:
-      container_name: homeassistant
-      image: homeassistant/raspberrypi4-homeassistant
-      volumes:
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    network_mode: host
+    volumes:
       - /etc/localtime:/etc/localtime:ro
-      #- /config/hass:/config
       - /config/hass:/config
-      restart: unless-stopped
-      network_mode: host
-      # user: 1000:100
-      depends_on:
-      - deconz
-      devices:
-      - /dev/zwave:/dev/zwave
+      - /run/dbus:/run/dbus:ro
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
 
-    deconz:
-      container_name: deconz 
-      image: marthoc/deconz
-      volumes:
+  mqtt:
+    container_name: mqtt
+    image: panuwitp/mosquitto-arm
+    ports:
+      - 1883:1883
+    volumes:
       - /etc/localtime:/etc/localtime:ro
-      - /config/deconz:/root/.local/share/dresden-elektronik/deCONZ
-      devices:
-      - /dev/ttyAMA0
-      - /dev/ttyUSB0
-      restart: unless-stopped
-      network_mode: host
-
-    influxdb:
-      container_name: influxdb
-      image: arm32v7/influxdb:1.8
-      restart: unless-stopped
-      network_mode: host
-      volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - /config/influx:/var/lib/influxdb
+      - /config/mosquitto:/mosquitto
+    restart: unless-stopped
