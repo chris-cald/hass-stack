@@ -15,10 +15,11 @@ services:
 
   mqtt:
     container_name: mqtt
-    image: panuwitp/mosquitto-arm
+    image: eclipse-mosquitto:2.0.23
+    user: "1883:1883"
     ports:
       - 1883:1883
     volumes:
       - /etc/localtime:/etc/localtime:ro
-      - /config/mosquitto:/mosquitto
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     restart: unless-stopped
