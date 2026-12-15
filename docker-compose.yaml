@@ -23,3 +23,50 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     restart: unless-stopped
+
+  speech-to-phrase:
+    image: rhasspy/wyoming-speech-to-phrase:1.4.3@sha256:e532f0dbc6b21285c4c784212003865b9167041927328a767cb0beb1a0beaa20
+    ports:
+      - "127.0.0.1:10300:10300"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    secrets:
+      - ha-speech-token
+    volumes:
+      - speech-models:/models
+      - speech-training:/train
+    # The upstream CLI only accepts --hass-token. Keep it out of Docker inspect and ps.
+    working_dir: /usr/src
+    entrypoint: [.venv/bin/python3, -c]
+    command:
+      - |
+        import asyncio, sys
+        from speech_to_phrase.__main__ import main
+        with open('/run/secrets/ha-speech-token') as token:
+            sys.argv.extend(['--hass-token', token.read().strip()])
+        asyncio.run(main())
+      - --uri=tcp://0.0.0.0:10300
+      - --models-dir=/models
+      - --train-dir=/train
+      - --tools-dir=./tools
+      - --hass-websocket-uri=ws://host.docker.internal:8123/api/websocket
+      - --retrain-on-start
+    restart: unless-stopped
+
+  piper:
+    image: rhasspy/wyoming-piper:2.5.6@sha256:a86442a16da39a9d791953905ca15957a577fcb5fb3b3fcf61bdb2a3ef8e790f
+    command: [--voice, en_US-lessac-medium]
+    ports:
+      - "127.0.0.1:10200:10200"
+    volumes:
+      - piper-data:/data
+    restart: unless-stopped
+
+secrets:
+  ha-speech-token:
+    file: ${HOME}/.config/ha-speech-token
+
+volumes:
+  speech-models:
+  speech-training:
+  piper-data:
