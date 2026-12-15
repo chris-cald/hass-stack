@@ -1,16 +1,16 @@
 title: Argyle Manor
 resources:
-  - url: !file /local/lovelace/monster-card.js
+  - url: /local/lovelace/monster-card.js
     type: js
-  - url: !file /local/lovelace/kiosk.js
+  - url: /local/lovelace/kiosk.js
     type: js
-  - url: !file /local/lovelace/tracker-card.js
+  - url: /local/lovelace/tracker-card.js
     type: js
-  - url: !file /local/lovelace/state-attribute-element.js
+  - url: /local/lovelace/state-attribute-element.js
     type: js
-  - url: !file /local/lovelace/text-element.js
+  - url: /local/lovelace/text-element.js
     type: js
-  - url: !file /local/lovelace/group-card.js
+  - url: /local/lovelace/group-card.js
     type: js
   - url: /local/custom_ui/weather-card.js
     type: js
