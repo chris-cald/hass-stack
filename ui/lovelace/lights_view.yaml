@@ -1,3 +1,4 @@
+# lovelace_gen
 # Specify a tab icon if you want the view tab to be an icon.
 icon: mdi:lightbulb
 # Title of the view. Will be used as the tooltip for tab icon
