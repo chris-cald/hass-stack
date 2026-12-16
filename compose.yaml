@@ -12,6 +12,9 @@ services:
       resources:
         limits:
           cpus: "2"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
 
   mqtt:
     container_name: mqtt
